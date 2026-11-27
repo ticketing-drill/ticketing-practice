@@ -264,41 +264,42 @@ h2.sec-t{margin:0 0 10px;font-size:15px;font-weight:700}
   font-size:calc(9 * var(--u));font-weight:700;display:flex;align-items:center;justify-content:center;gap:calc(4 * var(--u))}
 .dround button b{font-size:calc(12 * var(--u));line-height:1;font-weight:400}
 .dround button:active{background:#6430ad}
-/* 보안문자 레이어: 상단 바 바로 아래부터 화면 전체를 덮음.
-   위치는 실제 화면 녹화(폰 화면 폭 294 단위)를 측정한 값 — 1u = 화면폭/294 */
+/* 보안문자 레이어: 상단 바 바로 아래부터 화면 전체를 덮음. 1u = 화면폭/294
+   가로 위치는 두 영상(아이폰 화면 녹화, 안드로이드 촬영)에서 일치한 값,
+   세로 위치와 이미지 크기는 안드로이드 영상 기준 */
 .cap-layer{position:fixed;z-index:28;top:calc(52px + env(safe-area-inset-top,0px));bottom:0;
   left:max(0px, calc((100vw - 440px) / 2));width:min(100vw, 440px);background:#fbfbfb;overflow-y:auto;overflow-x:hidden;
   --u:calc(min(100vw, 440px) / 294);font-family:var(--font)}
-.cap-wrap{position:relative;height:calc(262 * var(--u))}
-.cap-back{position:absolute;left:calc(14 * var(--u));top:calc(16 * var(--u));width:calc(29 * var(--u));height:calc(29 * var(--u));
+.cap-wrap{position:relative;height:calc(250 * var(--u))}
+.cap-back{position:absolute;left:calc(15 * var(--u));top:calc(13 * var(--u));width:calc(29 * var(--u));height:calc(29 * var(--u));
   border-radius:50%;border:0;padding:0;background:#8f8f8f;color:#fff;display:grid;place-items:center}
 .cap-back svg{width:calc(15 * var(--u));height:calc(15 * var(--u))}
-.cap-badge{position:absolute;left:50%;transform:translateX(-50%);top:calc(22 * var(--u));height:calc(14 * var(--u));
+.cap-badge{position:absolute;left:50%;transform:translateX(-50%);top:calc(21 * var(--u));height:calc(15 * var(--u));
   padding:0 calc(11 * var(--u));border-radius:99px;background:#dfe3fb;color:#5163d4;font-size:calc(8.4 * var(--u));font-weight:700;
   display:flex;align-items:center;gap:calc(2.5 * var(--u));white-space:nowrap}
 .cap-badge svg{width:calc(9 * var(--u));height:calc(9 * var(--u))}
-.cap-title{position:absolute;left:0;right:0;top:calc(41 * var(--u));margin:0;text-align:center;
-  font-size:calc(17.5 * var(--u));line-height:calc(20 * var(--u));font-weight:700;color:#38499a;letter-spacing:-.02em}
-.cap-box{position:absolute;left:calc(54 * var(--u));top:calc(71 * var(--u));width:calc(185 * var(--u));height:calc(88 * var(--u));
+.cap-title{position:absolute;left:0;right:0;top:calc(40 * var(--u));margin:0;text-align:center;
+  font-size:calc(15.5 * var(--u));line-height:calc(18 * var(--u));font-weight:700;color:#38499a;letter-spacing:-.02em}
+.cap-box{position:absolute;left:calc(54 * var(--u));top:calc(72.5 * var(--u));width:calc(185 * var(--u));height:calc(72.5 * var(--u));
   border:1px solid #d6d6d6;background-color:#f3f3f3;
   background-image:radial-gradient(#c9c9c9 .8px,transparent 1.1px),radial-gradient(#dedede .8px,transparent 1.1px);
   background-size:4px 4px,7px 7px;background-position:0 0,2px 3px}
-.cap-box canvas{position:absolute;left:calc(12 * var(--u));top:calc(6 * var(--u));width:calc(160 * var(--u));height:calc(55 * var(--u));display:block}
-.cap-btns{position:absolute;right:calc(4 * var(--u));top:calc(4 * var(--u));display:flex;flex-direction:column;gap:calc(3 * var(--u))}
-.cap-btns button{width:calc(26 * var(--u));height:calc(26 * var(--u));border-radius:50%;border:0;padding:0;background:#8a8a8a;color:#fff;display:grid;place-items:center}
+.cap-box canvas{position:absolute;left:calc(15 * var(--u));top:calc(6 * var(--u));width:calc(136 * var(--u));height:calc(40 * var(--u));display:block}
+.cap-btns{position:absolute;right:calc(4 * var(--u));top:calc(-2.5 * var(--u));display:flex;flex-direction:column;gap:calc(4 * var(--u))}
+.cap-btns button{width:calc(24.5 * var(--u));height:calc(24.5 * var(--u));border-radius:50%;border:0;padding:0;background:#8a8a8a;color:#fff;display:grid;place-items:center}
 .cap-btns button:active{background:#6c6c6c}
 .cap-btns svg{width:calc(14 * var(--u));height:calc(14 * var(--u));display:block}
-.cap-in{position:absolute;left:calc(54 * var(--u));top:calc(164 * var(--u));width:calc(185 * var(--u));height:calc(23 * var(--u));
+.cap-in{position:absolute;left:calc(54 * var(--u));top:calc(150 * var(--u));width:calc(185 * var(--u));height:calc(23 * var(--u));
   border:1px solid #cfcfcf;border-radius:2px;background:#fff;padding:0 calc(6 * var(--u));font-size:calc(9 * var(--u));color:#222}
 .cap-in::placeholder{color:#a3a3a3;font-size:calc(7.6 * var(--u))}
 .cap-in:focus{outline:none;border-color:#7d8be0}
-.cap-layer .cap-err{position:absolute;left:calc(54 * var(--u));right:calc(20 * var(--u));top:calc(188.5 * var(--u));margin:0;min-height:0;
+.cap-layer .cap-err{position:absolute;left:calc(54 * var(--u));right:calc(20 * var(--u));top:calc(175 * var(--u));margin:0;min-height:0;
   font-size:calc(7.4 * var(--u));line-height:calc(10 * var(--u));color:#e5303f}
-.cap-ok{position:absolute;left:calc(55 * var(--u));top:calc(201 * var(--u));width:calc(183 * var(--u));height:calc(25 * var(--u));
+.cap-ok{position:absolute;left:calc(55 * var(--u));top:calc(187 * var(--u));width:calc(183 * var(--u));height:calc(24 * var(--u));
   border:0;border-radius:2px;background:#454950;color:#fff;font-size:calc(9.4 * var(--u));font-weight:500}
 .cap-ok:active{background:#33363c}
-.cap-notes{position:absolute;left:calc(23 * var(--u));right:calc(18 * var(--u));top:calc(235 * var(--u));margin:0;padding:0;list-style:none;
-  font-size:calc(7.6 * var(--u));line-height:calc(10.5 * var(--u));color:#555}
+.cap-notes{position:absolute;left:calc(23 * var(--u));right:calc(18 * var(--u));top:calc(218.5 * var(--u));margin:0;padding:0;list-style:none;
+  font-size:calc(7.6 * var(--u));line-height:calc(10 * var(--u));color:#555}
 .cap-notes li{padding-left:calc(7 * var(--u));text-indent:calc(-7 * var(--u))}
 .cap-notes li::before{content:"· "}
 .input{height:48px;border-radius:10px;border:1px solid var(--line);padding:0 14px;font-size:17px;letter-spacing:.2em;text-transform:uppercase;font-family:var(--mono);width:100%}
@@ -544,7 +545,7 @@ function bestOf(diff){ return history.filter(h => h.diff === diff).sort((a,b) =>
 
 /* ---------- captcha ---------- */
 function drawCaptcha(cv, text){
-  const W = 280, H = 96, dpr = Math.min(3, window.devicePixelRatio || 1);
+  const W = 280, H = 82, dpr = Math.min(3, window.devicePixelRatio || 1);
   cv.width = W*dpr; cv.height = H*dpr;
   const g = cv.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0);
   // 두 가지 테마: 남색 바탕+노란 글자 / 청록 바탕+연두 글자
