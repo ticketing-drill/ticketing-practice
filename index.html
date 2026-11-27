@@ -1,0 +1,1050 @@
+<meta charset="utf-8">
+<title>티켓팅 연습장</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: one phone-width app column — sticky top bar, scrolling content, sticky bottom action bar (mobile ticketing app flow) */
+:root{
+  --bg:#ffffff; --page:#eceef3; --ink:#15171c; --ink2:#565c68; --ink3:#9ca1ac; --line:#e6e8ee; --soft:#f4f5f8;
+  --primary:#ee2d4a; --primary-press:#cf1d38; --blue:#2c63f5; --blue-soft:#e9effe; --sold:#d7dae1;
+  --vip:#b07ae6; --gen:#6f7ed9; --wc:#6fdcbc; --r:#14a86f; --s:#2f7bff; --a:#ff8a1f;
+  --font:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.5;-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+#app{max-width:440px;margin:0 auto;min-height:100%;background:var(--bg);display:flex;flex-direction:column;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+@media (min-width:520px){body{background:var(--page)}#app{box-shadow:0 0 0 1px var(--line),0 24px 60px rgba(20,24,40,.08)}}
+
+.bleed{margin-left:calc(-1 * max(16px, env(safe-area-inset-left, 0px)));margin-right:calc(-1 * max(16px, env(safe-area-inset-right, 0px)));
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+
+.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:var(--bg);border-bottom:1px solid var(--line);
+  display:grid;grid-template-columns:40px 1fr 92px;align-items:center;height:52px}
+.topbar .tb-back{width:36px;height:36px;border:0;background:none;font-size:24px;line-height:1;border-radius:8px;margin-left:-8px}
+.topbar .tb-back:hover{background:var(--soft)}
+.topbar h1{margin:0;font-size:16px;font-weight:700;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar .logo{font-weight:900;letter-spacing:-.02em;font-size:17px}
+.topbar .logo i{font-style:normal;color:var(--primary)}
+.timer{justify-self:end;font-family:var(--mono);font-size:12px;font-weight:700;background:var(--ink);color:#fff;border-radius:99px;padding:4px 9px;font-variant-numeric:tabular-nums}
+
+main{flex:1;display:flex;flex-direction:column;padding-top:16px}
+.stack{display:flex;flex-direction:column;gap:20px}
+h2.sec-t{margin:0 0 10px;font-size:15px;font-weight:700}
+.muted{color:var(--ink2)}
+.small{font-size:12px}
+
+.bottombar{position:sticky;bottom:0;z-index:25;margin-top:auto;background:var(--bg);border-top:1px solid var(--line);
+  padding-top:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;align-items:center}
+.btn{height:52px;border-radius:12px;font-weight:700;font-size:16px;border:0;padding:0 18px;flex:1;transition:background .12s,transform .06s}
+.btn:active{transform:scale(.985)}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary-press)}
+.btn-dark{background:var(--ink);color:#fff}
+.btn-wait{background:var(--soft);color:var(--ink2);box-shadow:inset 0 0 0 1px var(--line)}
+.btn-ghost{background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);flex:0 0 auto}
+.w100{width:100%;flex:none}
+
+/* home */
+.evt{display:grid;grid-template-columns:112px 1fr;gap:14px;align-items:start}
+.poster{aspect-ratio:3/4;border-radius:10px;overflow:hidden;position:relative;color:#fff;padding:10px;display:flex;flex-direction:column;justify-content:space-between;
+  background:radial-gradient(120% 80% at 20% 10%,#ff6a3d 0%,transparent 55%),radial-gradient(110% 90% at 90% 100%,#5b2bff 0%,transparent 60%),#160f2a}
+.poster b{font-weight:900;font-size:19px;line-height:.95;letter-spacing:-.03em}
+.poster span{font-size:8px;letter-spacing:.14em;font-weight:700;opacity:.9}
+.poster em{font-style:normal;font-family:var(--mono);font-size:9px}
+.badge{display:inline-block;font-size:11px;font-weight:700;color:var(--primary);background:#fdecef;border-radius:4px;padding:1px 6px}
+.evt h2{margin:6px 0 8px;font-size:16px;line-height:1.35;text-wrap:balance}
+.evt dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:12px}
+.evt dt{color:var(--ink3)}
+.evt dd{margin:0;color:var(--ink2)}
+.prices{border-top:1px solid var(--line);padding-top:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}
+.price-row{display:flex;align-items:center;gap:8px;font-size:13px}
+.dot{width:10px;height:10px;border-radius:3px;flex:none}
+.price-row b{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:500}
+
+.dates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.date{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;text-align:left}
+.date b{display:block;font-size:15px}
+.date span{font-size:12px;color:var(--ink2)}
+.date[aria-pressed="true"]{border-color:var(--primary);box-shadow:inset 0 0 0 1px var(--primary)}
+.date[aria-pressed="true"] b{color:var(--primary)}
+
+.card{background:var(--soft);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field>label,.field>.lab{font-size:12px;font-weight:700;color:var(--ink2)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--bg);border-radius:10px;padding:3px;box-shadow:inset 0 0 0 1px var(--line)}
+.seg button{border:0;background:none;border-radius:8px;height:34px;font-size:13px;font-weight:500;color:var(--ink2)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff;font-weight:700}
+.seg button:disabled{cursor:not-allowed}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.switch{width:46px;height:28px;border-radius:99px;border:0;background:var(--sold);position:relative;flex:none}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:left .15s}
+.switch[aria-checked="true"]{background:var(--ink)}
+.switch[aria-checked="true"]::after{left:21px}
+.clock{display:flex;align-items:baseline;justify-content:space-between;gap:10px;border:1px dashed var(--line);border-radius:12px;padding:10px 14px}
+.clock b{font-family:var(--mono);font-size:20px;font-variant-numeric:tabular-nums}
+.flow{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none;counter-reset:f}
+.flow li{counter-increment:f;font-size:12px;background:var(--soft);border-radius:99px;padding:3px 10px 3px 4px;display:flex;align-items:center;gap:6px}
+.flow li::before{content:counter(f);width:18px;height:18px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-size:10px;font-weight:700;font-family:var(--mono)}
+.best{font-size:12px;color:var(--ink2)}
+.best b{color:var(--ink);font-family:var(--mono)}
+.armnote{font-size:12px;color:var(--ink2);flex:0 0 auto;line-height:1.3}
+
+/* loading */
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding-bottom:60px}
+.loadbar{width:72%;height:3px;background:var(--line);border-radius:3px;overflow:hidden}
+.loadbar i{display:block;height:100%;width:0;background:var(--blue);animation:load 1.6s ease-out forwards}
+@keyframes load{to{width:100%}}
+.ld-title{font-weight:900;font-size:22px;letter-spacing:-.02em;line-height:1.1}
+
+/* queue */
+.queue{flex:1;display:flex;flex-direction:column;gap:18px;padding-top:12px}
+.q-head{text-align:center}
+.q-head small{display:block;color:var(--ink3);font-size:12px}
+.q-head h2{margin:4px 0 0;font-size:20px}
+.q-box{border-radius:18px;background:var(--blue-soft);padding:22px 18px;text-align:center;display:flex;flex-direction:column;gap:10px}
+.q-box p{margin:0;color:var(--ink2);font-size:13px}
+.q-num{font-size:56px;font-weight:900;color:var(--blue);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.q-bar{height:8px;border-radius:8px;background:#fff;overflow:hidden}
+.q-bar i{display:block;height:100%;background:var(--blue);border-radius:8px;transition:width .1s linear}
+.q-meta{display:flex;justify-content:space-between;font-size:12px;color:var(--ink2)}
+.q-meta b{font-variant-numeric:tabular-nums;color:var(--ink)}
+.notes{margin:0;padding:0 0 0 16px;color:var(--ink2);font-size:12px;display:flex;flex-direction:column;gap:4px}
+.notes strong{color:var(--primary);font-weight:700}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:0;padding:0;list-style:none}
+.steps li{font-size:12px;text-align:center;padding:6px 0;border-bottom:2px solid var(--line);color:var(--ink3);font-weight:500}
+.steps li.on{border-color:var(--ink);color:var(--ink);font-weight:700}
+.steps li.done{color:var(--ink2)}
+.perfline{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;padding:10px 12px;border-radius:10px;background:var(--soft)}
+.perfline span{color:var(--ink2);font-size:12px;text-align:right}
+.hold{display:flex;justify-content:space-between;align-items:center;font-size:12px;padding:8px 12px;border-radius:10px;background:#fff4e8;color:#9a4a00}
+.hold b{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+/* seat map */
+.mapwrap{border-radius:14px;background:var(--bg);border:1px solid var(--line);padding:10px 6px}
+.mapwrap svg{display:block;width:100%;height:auto;font-family:var(--font)}
+.mapwrap .mt{text-anchor:middle;dominant-baseline:central;fill:#fff;font-weight:700;pointer-events:none}
+.sec .shape{transition:fill .25s}
+.sec{cursor:pointer}
+.sec:hover .shape{opacity:.8}
+.g-VIP .shape{fill:var(--vip)} .g-GEN .shape{fill:var(--gen)} .g-WC .shape{fill:var(--wc)}
+.sec.sold .shape{fill:var(--sold)}
+.sec text{font-size:12px;font-weight:700;fill:#fff;pointer-events:none}
+.sec.sold text{fill:var(--ink3)}
+.ptable{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.ptable .ph,.ptable .pr{display:grid;grid-template-columns:1fr auto;align-items:center;padding:12px 22px;border-bottom:1px solid var(--line)}
+.ptable .ph{font-size:12px;color:var(--ink2)}
+.ptable .ph span:first-child{padding-left:20px}
+.ptable .ph span:last-child{padding-right:18px}
+.ptable .pr{font-size:15px;padding-block:14px}
+.ptable .pr span{padding-left:20px}
+.ptable .pr small{display:block;font-size:11px;color:var(--ink3);line-height:1.3}
+.ptable .pr b{color:#2f7bff;font-size:17px;font-variant-numeric:tabular-nums}
+.ptable .pr.out b{color:var(--ink3)}
+.pnote{margin:0;padding:12px 16px;font-size:12px;color:var(--ink2)}
+.hint{margin:0;font-size:12px;color:var(--ink3);text-align:center}
+
+.sechead{display:flex;align-items:center;gap:10px}
+.sechead .back{border:1px solid var(--line);background:var(--bg);border-radius:8px;height:34px;padding:0 10px;font-size:13px;flex:none}
+.sechead div{display:flex;flex-direction:column;min-width:0}
+.sechead b{font-size:15px}
+.sechead span{font-size:12px;color:var(--ink2)}
+.stagebar{text-align:center;font-size:11px;font-weight:700;letter-spacing:.2em;color:var(--ink2);background:var(--soft);border-radius:0 0 40% 40%/0 0 100% 100%;padding:6px 0 8px}
+.seatgrid{display:grid;gap:3px;align-items:center}
+.rl{font-size:9px;color:var(--ink3);text-align:right;padding-right:2px;font-family:var(--mono)}
+.seat{aspect-ratio:1;border:0;padding:0;border-radius:4px 4px 2px 2px;background:var(--gc);min-width:0;position:relative}
+.seat.taken{background:var(--sold);cursor:not-allowed}
+.seat.sel{background:var(--ink);box-shadow:0 0 0 2px var(--primary)}
+.seatkey{display:flex;gap:14px;justify-content:center;font-size:11px;color:var(--ink2)}
+.seatkey span{display:flex;align-items:center;gap:5px}
+.seatkey i{width:11px;height:11px;border-radius:3px;display:inline-block}
+.selinfo{flex:1;min-width:0;font-size:12px;line-height:1.35}
+.selinfo b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.selinfo span{color:var(--ink2)}
+.bottombar .btn-primary.narrow{flex:0 0 auto;min-width:132px}
+
+/* price / pay */
+.box{border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.box h3{margin:0;font-size:14px}
+.kv{display:flex;justify-content:space-between;gap:12px;font-size:13px}
+.kv span:first-child{color:var(--ink2);flex:none}
+.kv span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.kv.total{font-size:15px;font-weight:700;border-top:1px solid var(--line);padding-top:10px}
+.kv.total span:last-child{color:var(--primary)}
+.seatlist{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.seatlist li{display:flex;align-items:center;gap:8px;font-size:13px}
+.seatlist li b{margin-left:auto;font-weight:500;font-variant-numeric:tabular-nums}
+.select{height:40px;border-radius:8px;border:1px solid var(--line);padding:0 10px;background:var(--bg);min-width:96px}
+.radios{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.radios label{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;cursor:pointer}
+.radios label:has(input:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);font-weight:700}
+.radios input{accent-color:var(--ink);margin:0}
+.agree{display:flex;flex-direction:column;gap:8px}
+.agree label{display:flex;gap:8px;align-items:center;font-size:13px;cursor:pointer}
+.agree label.all{font-weight:700;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.agree input{width:18px;height:18px;accent-color:var(--primary);margin:0;flex:none}
+.totalbar{flex:1;display:flex;flex-direction:column;font-size:12px;color:var(--ink2);line-height:1.3}
+.totalbar b{font-size:18px;color:var(--ink);font-variant-numeric:tabular-nums}
+
+/* result */
+.res-head{text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center;padding-top:6px}
+.res-mark{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-size:28px;color:#fff;background:var(--r)}
+.res-mark.fail{background:var(--ink3)}
+.res-head h2{margin:0;font-size:22px}
+.res-head p{margin:0;color:var(--ink2)}
+.bigtime{font-family:var(--mono);font-size:40px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.rank{display:inline-block;font-size:12px;font-weight:700;background:var(--ink);color:#fff;border-radius:99px;padding:3px 10px}
+.ticket{border-radius:14px;background:var(--ink);color:#fff;padding:16px;display:flex;flex-direction:column;gap:6px;position:relative}
+.ticket small{opacity:.6;font-size:11px;letter-spacing:.08em}
+.ticket b{font-size:15px;line-height:1.35}
+.ticket .tno{font-family:var(--mono);font-size:12px;opacity:.8}
+.splits{margin:0;padding:0;list-style:none}
+.splits li{display:grid;grid-template-columns:1fr auto;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+.splits li span:last-child{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.splits li.sum{font-weight:700;border-bottom:0}
+.splitbar{display:flex;height:10px;border-radius:10px;overflow:hidden;background:var(--line)}
+.splitbar i{display:block;height:100%}
+.hist{margin:0;padding:0;list-style:none;font-size:12px}
+.hist li{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--line);color:var(--ink2)}
+.hist li span:last-child{font-family:var(--mono);color:var(--ink)}
+
+/* overlay */
+.overlay{position:fixed;inset:0;z-index:100;background:rgba(14,16,22,.5);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:grid;grid-template-columns:minmax(0,1fr);place-items:center;overflow-y:auto;padding-block:16px;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));animation:fade .15s}
+@keyframes fade{from{opacity:0}}
+.sheet{background:var(--bg);border-radius:16px;padding:20px;width:min(360px,100%);display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.sheet h3{margin:0;font-size:17px}
+.sheet p{margin:0}
+/* 날짜/회차 선택: 실제 화면 녹화 측정값, 1u = 화면폭/294 */
+.dlayer{position:fixed;z-index:28;top:calc(52px + env(safe-area-inset-top,0px));bottom:0;
+  left:max(0px, calc((100vw - 440px) / 2));width:min(100vw, 440px);background:#fbfbfb;overflow-y:auto;overflow-x:hidden;
+  --u:calc(min(100vw, 440px) / 294)}
+.dwrap{position:relative;min-height:max(100%, calc(460 * var(--u)))}
+.dbanner{position:absolute;left:0;right:0;top:0;height:calc(116 * var(--u));color:#fff;
+  background:radial-gradient(70% 90% at 15% 20%,rgba(255,120,90,.35),transparent 60%),radial-gradient(80% 100% at 90% 80%,rgba(110,60,200,.45),transparent 60%),linear-gradient(180deg,#2b2030,#4a3446)}
+.ddots{position:absolute;left:0;right:0;top:calc(16 * var(--u));display:flex;justify-content:center;gap:calc(2.5 * var(--u))}
+.ddots i{width:calc(5.5 * var(--u));height:calc(5.5 * var(--u));border-radius:50%;border:1px solid rgba(255,255,255,.85)}
+.ddots i.on{background:#fff}
+.dtitle{position:absolute;left:calc(15 * var(--u));right:calc(15 * var(--u));top:calc(41 * var(--u));font-size:calc(11 * var(--u));line-height:calc(15 * var(--u));
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dvenue{position:absolute;left:calc(15 * var(--u));top:calc(58 * var(--u));font-size:calc(7.8 * var(--u));color:rgba(255,255,255,.55)}
+.dsheet{position:absolute;left:0;right:0;top:calc(102 * var(--u));bottom:0;background:#fbfbfb;border-radius:calc(12 * var(--u)) calc(12 * var(--u)) 0 0}
+.dmonth{position:absolute;left:0;right:0;top:calc(125 * var(--u));text-align:center;font-size:calc(14.5 * var(--u));line-height:calc(18 * var(--u));color:#222;letter-spacing:.01em}
+.dweek,.dgrid{position:absolute;left:calc(7 * var(--u));width:calc(280 * var(--u));display:grid;grid-template-columns:repeat(7, 1fr)}
+.dweek{top:calc(152 * var(--u));font-size:calc(8 * var(--u));line-height:calc(14 * var(--u));color:#555}
+.dweek span{text-align:center}
+.dgrid{top:calc(170 * var(--u));grid-auto-rows:calc(32.2 * var(--u));font-size:calc(11.5 * var(--u))}
+.dc{display:grid;place-items:center;color:#c9c9cc;border:0;background:none;padding:0;font:inherit;font-size:calc(11.5 * var(--u))}
+.dc.sun{color:#ebbcbc}
+.dc.on{color:#1c1c1c;font-weight:500;cursor:pointer}
+.dc.on.sun{color:#e0333c}
+.dc.sel,.dc.on.sun.sel{color:#fff;font-weight:700;position:relative;z-index:0}
+.dc.sel::before{content:"";position:absolute;width:calc(32 * var(--u));height:calc(32 * var(--u));border-radius:50%;background:#783dc9;z-index:-1}
+.dhint{position:absolute;left:calc(15 * var(--u));top:calc(385 * var(--u));margin:0;font-size:calc(8.5 * var(--u));color:#444}
+.dinfo{position:absolute;left:0;right:0;top:calc(359 * var(--u));height:calc(47 * var(--u));background:#f0f0f2;padding:calc(6 * var(--u)) calc(15 * var(--u))}
+.dinfo p{margin:0;font-size:calc(7.5 * var(--u));line-height:calc(14 * var(--u));color:#666;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dround{position:absolute;left:0;right:0;top:calc(407 * var(--u));height:calc(33 * var(--u));display:flex;align-items:center;justify-content:space-between;
+  padding:0 calc(12 * var(--u)) 0 calc(15 * var(--u));border-bottom:1px solid #e6e6e6;background:#fff}
+.dround span{font-size:calc(12 * var(--u));color:#222}
+.dround button{width:calc(63 * var(--u));height:calc(21 * var(--u));border-radius:99px;border:0;background:#783dc9;color:#fff;
+  font-size:calc(9 * var(--u));font-weight:700;display:flex;align-items:center;justify-content:center;gap:calc(4 * var(--u))}
+.dround button b{font-size:calc(12 * var(--u));line-height:1;font-weight:400}
+.dround button:active{background:#6430ad}
+/* 보안문자 레이어: 상단 바 바로 아래부터 화면 전체를 덮음.
+   위치는 실제 화면 녹화(폰 화면 폭 294 단위)를 측정한 값 — 1u = 화면폭/294 */
+.cap-layer{position:fixed;z-index:28;top:calc(52px + env(safe-area-inset-top,0px));bottom:0;
+  left:max(0px, calc((100vw - 440px) / 2));width:min(100vw, 440px);background:#fbfbfb;overflow-y:auto;overflow-x:hidden;
+  --u:calc(min(100vw, 440px) / 294);font-family:var(--font)}
+.cap-wrap{position:relative;height:calc(262 * var(--u))}
+.cap-back{position:absolute;left:calc(14 * var(--u));top:calc(16 * var(--u));width:calc(29 * var(--u));height:calc(29 * var(--u));
+  border-radius:50%;border:0;padding:0;background:#8f8f8f;color:#fff;display:grid;place-items:center}
+.cap-back svg{width:calc(15 * var(--u));height:calc(15 * var(--u))}
+.cap-badge{position:absolute;left:50%;transform:translateX(-50%);top:calc(22 * var(--u));height:calc(14 * var(--u));
+  padding:0 calc(11 * var(--u));border-radius:99px;background:#dfe3fb;color:#5163d4;font-size:calc(8.4 * var(--u));font-weight:700;
+  display:flex;align-items:center;gap:calc(2.5 * var(--u));white-space:nowrap}
+.cap-badge svg{width:calc(9 * var(--u));height:calc(9 * var(--u))}
+.cap-title{position:absolute;left:0;right:0;top:calc(41 * var(--u));margin:0;text-align:center;
+  font-size:calc(17.5 * var(--u));line-height:calc(20 * var(--u));font-weight:700;color:#38499a;letter-spacing:-.02em}
+.cap-box{position:absolute;left:calc(54 * var(--u));top:calc(71 * var(--u));width:calc(185 * var(--u));height:calc(88 * var(--u));
+  border:1px solid #d6d6d6;background-color:#f3f3f3;
+  background-image:radial-gradient(#c9c9c9 .8px,transparent 1.1px),radial-gradient(#dedede .8px,transparent 1.1px);
+  background-size:4px 4px,7px 7px;background-position:0 0,2px 3px}
+.cap-box canvas{position:absolute;left:calc(12 * var(--u));top:calc(6 * var(--u));width:calc(160 * var(--u));height:calc(55 * var(--u));display:block}
+.cap-btns{position:absolute;right:calc(4 * var(--u));top:calc(4 * var(--u));display:flex;flex-direction:column;gap:calc(3 * var(--u))}
+.cap-btns button{width:calc(26 * var(--u));height:calc(26 * var(--u));border-radius:50%;border:0;padding:0;background:#8a8a8a;color:#fff;display:grid;place-items:center}
+.cap-btns button:active{background:#6c6c6c}
+.cap-btns svg{width:calc(14 * var(--u));height:calc(14 * var(--u));display:block}
+.cap-in{position:absolute;left:calc(54 * var(--u));top:calc(164 * var(--u));width:calc(185 * var(--u));height:calc(23 * var(--u));
+  border:1px solid #cfcfcf;border-radius:2px;background:#fff;padding:0 calc(6 * var(--u));font-size:calc(9 * var(--u));color:#222}
+.cap-in::placeholder{color:#a3a3a3;font-size:calc(7.6 * var(--u))}
+.cap-in:focus{outline:none;border-color:#7d8be0}
+.cap-layer .cap-err{position:absolute;left:calc(54 * var(--u));right:calc(20 * var(--u));top:calc(188.5 * var(--u));margin:0;min-height:0;
+  font-size:calc(7.4 * var(--u));line-height:calc(10 * var(--u));color:#e5303f}
+.cap-ok{position:absolute;left:calc(55 * var(--u));top:calc(201 * var(--u));width:calc(183 * var(--u));height:calc(25 * var(--u));
+  border:0;border-radius:2px;background:#454950;color:#fff;font-size:calc(9.4 * var(--u));font-weight:500}
+.cap-ok:active{background:#33363c}
+.cap-notes{position:absolute;left:calc(23 * var(--u));right:calc(18 * var(--u));top:calc(235 * var(--u));margin:0;padding:0;list-style:none;
+  font-size:calc(7.6 * var(--u));line-height:calc(10.5 * var(--u));color:#555}
+.cap-notes li{padding-left:calc(7 * var(--u));text-indent:calc(-7 * var(--u))}
+.cap-notes li::before{content:"· "}
+.input{height:48px;border-radius:10px;border:1px solid var(--line);padding:0 14px;font-size:17px;letter-spacing:.2em;text-transform:uppercase;font-family:var(--mono);width:100%}
+.input::placeholder{letter-spacing:normal;font-family:var(--font);font-size:15px;color:var(--ink3)}
+.input:focus{outline:none;border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.cap-err{min-height:18px;font-size:12px;color:var(--primary)}
+.shake{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+.spin{width:34px;height:34px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--blue);animation:spin .7s linear infinite;align-self:center}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sheet.mini{width:auto;min-width:200px;align-items:center;text-align:center}
+
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:200;background:rgba(21,23,28,.92);color:#fff;
+  font-size:13px;padding:10px 16px;border-radius:10px;max-width:calc(100% - 32px);text-align:center;animation:fade .15s;pointer-events:none}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition:none!important}}
+</style>
+
+<div id="app">
+  <header class="topbar" id="topbar"></header>
+  <main id="main"></main>
+</div>
+
+<script>
+(() => {
+'use strict';
+const KEY = 'ticketing-practice-v1';
+const ALPHA = 'ABCDEFGHJKLMNPRSTUVWXYZ';
+const DIFF = {
+  easy:   { label:'쉬움', queue:0.35, sellout:240, conflict:0.08 },
+  normal: { label:'보통', queue:1,    sellout:120, conflict:0.18 },
+  hard:   { label:'지옥', queue:3,    sellout:55,  conflict:0.33 },
+};
+const OPEN_OPTS = [['10','10초 후'],['30','30초 후'],['60','1분 후'],['minute','다음 정각']];
+const GRADES = {
+  VIP:{ name:'VIP석',    price:187000, color:'var(--vip)' },
+  GEN:{ name:'일반석',   price:143000, color:'var(--gen)' },
+  WC: { name:'휠체어석', price:143000, color:'var(--wc)' },
+};
+const FEE = 2000;
+const HOLD_MS = 5 * 60 * 1000;
+const EVENT = { title:'ECHO PARADE 2026 WORLD TOUR [AFTERGLOW] in SEOUL', venue:'KSPO DOME' };
+const DATES = [
+  { id:'d0', day:'2026.12.18', dow:'금', time:'20:00', label:'오후 8:00' },
+  { id:'d1', day:'2026.12.19', dow:'토', time:'18:00', label:'오후 6:00' },
+  { id:'d2', day:'2026.12.20', dow:'일', time:'17:00', label:'오후 5:00' },
+];
+
+/* ---------- storage ---------- */
+function loadStore(){ try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){ return {}; } }
+function saveStore(){ try { localStorage.setItem(KEY, JSON.stringify({ cfg, history })); } catch(e){} }
+const saved = loadStore();
+const cfg = Object.assign({ open:'10', diff:'normal', qty:2, captcha:true }, saved.cfg || {});
+let history = Array.isArray(saved.history) ? saved.history : [];
+
+const ui = { screen:'home', date:null, view:'map', secId:null };
+let R = null;
+
+/* ---------- helpers ---------- */
+const $ = (s, el=document) => el.querySelector(s);
+const $$ = (s, el=document) => [...el.querySelectorAll(s)];
+const pad = (n, l=2) => String(n).padStart(l, '0');
+const won = n => n.toLocaleString('ko-KR') + '원';
+const num = n => Math.max(0, Math.round(n)).toLocaleString('ko-KR');
+const secs = ms => (ms/1000).toFixed(2) + '초';
+const rnd = (a, b) => a + Math.random() * (b - a);
+function clockStr(ts){ const d = new Date(ts); return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}.${pad(d.getMilliseconds(),3)}`; }
+function mmss(ms){ ms = Math.max(0, ms); const s = Math.floor(ms/1000); return `${pad(Math.floor(s/60))}:${pad(s%60)}.${pad(Math.floor(ms%1000/10))}`; }
+function mss(ms){ ms = Math.max(0, ms); const s = Math.ceil(ms/1000); return `${Math.floor(s/60)}:${pad(s%60)}`; }
+const dateOf = id => DATES.find(d => d.id === id);
+
+function toast(msg){
+  $$('.toast').forEach(t => t.remove());
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 1600);
+}
+function modal(html, cls=''){
+  const o = document.createElement('div'); o.className = 'overlay';
+  o.innerHTML = `<div class="sheet ${cls}" role="dialog" aria-modal="true">${html}</div>`;
+  document.body.appendChild(o); return o;
+}
+function closeModals(){ $$('.overlay, .cap-layer').forEach(o => o.remove()); }
+function alertModal(title, msg, onOk){
+  const o = modal(`<h3>${title}</h3><p class="muted">${msg}</p><button class="btn btn-dark w100" id="mOk">확인</button>`);
+  const b = $('#mOk', o); b.focus();
+  b.onclick = () => { o.remove(); onOk && onOk(); };
+}
+
+/* ---------- venue model ---------- */
+// 실내 아레나형 배치도 (무대 위쪽 중앙, 좌우 대칭: x' = 390 - x)
+const MID2 = 390;
+const poly = pts => 'M' + pts.map(p => p.join(',')).join(' L') + ' Z';
+const mir = pts => pts.map(([x, y]) => [MID2 - x, y]);
+function buildSections(){
+  const list = [];
+  const add = (id, label, name, grade, rows, cols, d, lx, ly, w) =>
+    list.push({ id, label, name, grade, rows, cols, d, lx, ly, weight: w * rnd(0.85, 1.15) });
+  // 플로어 (VIP)
+  add('F1','F1','플로어 F1구역','VIP',6,14,'M157,118 L157,100 A36 26 0 0 1 193,74 L193,118 Z',178,100,0.42);
+  add('F2','F2','플로어 F2구역','VIP',6,14,'M197,118 L197,74 A36 26 0 0 1 233,100 L233,118 Z',212,100,0.42);
+  add('F3','F3','플로어 F3구역','VIP',12,14,'M148,128 L180,128 A15 15 0 0 0 193,143 L193,200 L148,200 Z',170,172,0.5);
+  add('F4','F4','플로어 F4구역','VIP',12,14,'M242,128 L210,128 A15 15 0 0 1 197,143 L197,200 L242,200 Z',220,172,0.5);
+  // 좌우 1층 (B / D)
+  const inner = [
+    ['1a','1',[[117,112],[130,112],[130,150],[95,150],[95,134]],114,134],
+    ['1b','1',[[105,153],[130,153],[130,185],[105,185],[95,169]],115,169],
+    ['2a','2',[[105,188],[130,188],[130,218],[105,218],[95,203]],115,203],
+    ['2b','2',[[95,221],[130,221],[130,246],[115,246],[95,234]],114,234],
+  ];
+  for (const [k, n, pts, lx, ly] of inner){
+    add('B'+k, 'B'+n, `1층 B${n}구역`, 'GEN', 6, 12, poly(pts), lx, ly, 0.75);
+    add('D'+k, 'D'+n, `1층 D${n}구역`, 'GEN', 6, 12, poly(mir(pts)), MID2 - lx, ly, 0.75);
+  }
+  // 좌우 2층 (A / E)
+  const outer = [
+    ['2',[[38,110],[86,110],[86,143],[38,143]],62,126.5],
+    ['3',[[38,147],[86,147],[86,180],[38,180]],62,163.5],
+    ['4',[[38,184],[86,184],[86,206],[70,222],[38,222]],60,201],
+  ];
+  for (const [n, pts, lx, ly] of outer){
+    add('A'+n, 'A'+n, `2층 A${n}구역`, 'GEN', 8, 14, poly(pts), lx, ly, 1.0);
+    add('E'+n, 'E'+n, `2층 E${n}구역`, 'GEN', 8, 14, poly(mir(pts)), MID2 - lx, ly, 1.0);
+  }
+  // 무대 정면 C (안쪽 1층 / 바깥 2층)
+  const c1i = [[122,258.5],[134,249],[170,249],[170,268],[134,268]];
+  const c1o = [[124,272],[170,272],[170,300],[124,300],[104,286]];
+  add('C1i','C1','1층 C1구역','GEN',6,12,poly(c1i),149,258.5,0.8);
+  add('C2i','C2','1층 C2구역','GEN',6,12,poly([[173,249],[217,249],[217,268],[173,268]]),195,258.5,0.8);
+  add('C3i','C3','1층 C3구역','GEN',6,12,poly(mir(c1i)),MID2-149,258.5,0.8);
+  add('C1o','C1','2층 C1구역','GEN',8,16,poly(c1o),142,286,1.05);
+  add('C2o','C2','2층 C2구역','GEN',8,16,poly([[173,272],[217,272],[217,300],[173,300]]),195,286,1.05);
+  add('C3o','C3','2층 C3구역','GEN',8,16,poly(mir(c1o)),MID2-142,286,1.05);
+  // 휠체어석
+  const wc = [[114,109],[130,97],[130,109]];
+  add('WCL','','1층 휠체어석(좌)','WC',1,6,poly(wc),0,0,1.3);
+  add('WCR','','1층 휠체어석(우)','WC',1,6,poly(mir(wc)),0,0,1.3);
+  return list.map(s => ({ ...s, total:s.rows*s.cols, taken:new Uint8Array(s.rows*s.cols), takenCount:0, delay:rnd(0, 2.5) }));
+}
+const getSec = id => R.sections.find(s => s.id === id);
+const remain = s => s.total - s.takenCount;
+function remainingFrac(sec, t){
+  const T = DIFF[R.diff].sellout * sec.weight;
+  const tt = Math.max(0, t - sec.delay);
+  return Math.max(0, 1 - Math.pow(tt / T, 0.6));
+}
+const isSel = (id, i) => R.sel.some(x => x.sec === id && x.i === i);
+function takeOne(sec){
+  for (let k = 0; k < 40; k++){
+    const r = Math.floor(sec.rows * Math.pow(Math.random(), 1.7));
+    const i = r * sec.cols + Math.floor(Math.random() * sec.cols);
+    if (!sec.taken[i] && !isSel(sec.id, i)){ sec.taken[i] = 1; sec.takenCount++; return true; }
+  }
+  for (let i = 0; i < sec.total; i++){
+    if (!sec.taken[i] && !isSel(sec.id, i)){ sec.taken[i] = 1; sec.takenCount++; return true; }
+  }
+  return false;
+}
+function sellTick(){
+  const t = (Date.now() - R.openAt) / 1000;
+  if (t <= 0 || R.done) return;
+  for (const sec of R.sections){
+    const target = Math.floor(sec.total * remainingFrac(sec, t));
+    let guard = 0;
+    while (remain(sec) > target && guard++ < 500){ if (!takeOne(sec)) break; }
+  }
+}
+function seatLabel(x){
+  const s = getSec(x.sec); const r = Math.floor(x.i / s.cols) + 1, c = x.i % s.cols + 1;
+  return `${s.name} ${r}열 ${c}번`;
+}
+const seatPrice = x => GRADES[getSec(x.sec).grade].price;
+
+/* ---------- run lifecycle ---------- */
+function computeOpenAt(){
+  const now = Date.now();
+  if (cfg.open === 'minute'){ let t = Math.ceil(now/60000)*60000; if (t - now < 5000) t += 60000; return t; }
+  return now + Number(cfg.open) * 1000;
+}
+function startRun(){
+  R = { openAt:computeOpenAt(), diff:cfg.diff, qty:cfg.qty, captchaOn:cfg.captcha, date:null,
+        early:0, captchaWrong:0, conflicts:0, sections:buildSections(), sel:[], t:{} };
+  ui.view = 'map'; ui.secId = null;
+  render();
+}
+function quitRun(){ R = null; closeModals(); ui.screen = 'home'; render(); }
+function go(screen){ ui.screen = screen; render(); window.scrollTo(0, 0); }
+
+function onBook(){
+  const now = Date.now();
+  if (!R){ startRun(); return; }
+  if (now < R.openAt){ R.early++; toast('아직 예매 오픈 전입니다'); return; }
+  R.t.click = now;
+  go('loading');
+  const run = R;
+  setTimeout(() => { if (R === run && ui.screen === 'loading') startQueue(); }, rnd(900, 1700));
+}
+function startQueue(){
+  const d = DIFF[R.diff];
+  const rs = (R.t.click - R.openAt) / 1000;
+  R.qInit = Math.max(1, Math.round((20 + rs*1500 + Math.random()*500) * d.queue));
+  R.qPos = R.qInit;
+  R.qBehind = Math.round((18000 + Math.random()*30000) * d.queue);
+  R.qRate = rnd(380, 640) * Math.sqrt(d.queue);
+  go('queue');
+}
+function queueTick(dt){
+  R.qPos -= R.qRate * dt * rnd(0.4, 1.6);
+  R.qBehind += R.qRate * dt * Math.random() * 0.8;
+  if (R.qPos <= 0){
+    R.t.queueEnd = Date.now();
+    go('blank');
+    const run = R;
+    setTimeout(() => { if (R === run && ui.screen === 'blank') go('date'); }, rnd(300, 600));
+  }
+}
+function pickRound(){
+  R.t.dateEnd = Date.now();
+  go('blank');
+  const run = R;
+  setTimeout(() => {
+    if (R !== run || ui.screen !== 'blank') return;
+    ui.view = 'map';
+    go('seat');
+    if (R.captchaOn) openCaptcha(); else R.t.captchaEnd = Date.now();
+  }, rnd(500, 900));
+}
+function finish(ok, reason){
+  if (R.done) return;
+  const now = Date.now();
+  R.t.end = now; R.ok = ok; R.reason = reason; R.done = true;
+  if (ok){
+    R.tno = 'T' + String(Date.now()).slice(-9);
+    const rec = { at:now, diff:R.diff, total:now - R.openAt, react:R.t.click - R.openAt, seats:R.sel.length };
+    const prevBest = bestOf(R.diff);
+    R.newBest = !prevBest || rec.total < prevBest.total;
+    R.prevBest = prevBest;
+    history.unshift(rec); history = history.slice(0, 30); saveStore();
+  }
+  closeModals();
+  go('result');
+}
+function bestOf(diff){ return history.filter(h => h.diff === diff).sort((a,b) => a.total - b.total)[0] || null; }
+
+/* ---------- captcha ---------- */
+function drawCaptcha(cv, text){
+  const W = 280, H = 96, dpr = Math.min(3, window.devicePixelRatio || 1);
+  cv.width = W*dpr; cv.height = H*dpr;
+  const g = cv.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0);
+  // 두 가지 테마: 남색 바탕+노란 글자 / 청록 바탕+연두 글자
+  const themes = [
+    { bg:'#16264f', dot:[245,214,20], text:'#f6da16', line:'#6f93d6' },
+    { bg:'#0b4a5c', dot:[150,232,52], text:'#93e83a', line:'#a35fd6' },
+  ];
+  const th = themes[Math.floor(Math.random()*themes.length)];
+  g.fillStyle = th.bg; g.fillRect(0, 0, W, H);
+  // 반짝이 점
+  const [dr, dg, db] = th.dot;
+  for (let i = 0; i < 260; i++){
+    const r = Math.random() < 0.15 ? rnd(1.4, 2.4) : rnd(0.5, 1.3);
+    g.fillStyle = `rgba(${dr},${dg},${db},${rnd(0.45, 1)})`;
+    g.beginPath(); g.arc(Math.random()*W, Math.random()*H, r, 0, Math.PI*2); g.fill();
+  }
+  // 글자: 굵은 고딕, 넓은 간격, 살짝 기울임
+  const step = (W - 56) / text.length;
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = '900 34px Arial, "Helvetica Neue", "Noto Sans KR", sans-serif';
+  for (let i = 0; i < text.length; i++){
+    g.save();
+    g.translate(28 + step/2 + i*step + rnd(-2, 2), H/2 + rnd(-4, 4));
+    g.rotate(rnd(-0.18, 0.18));
+    g.fillStyle = th.text;
+    g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 2;
+    g.fillText(text[i], 0, 0);
+    g.restore();
+  }
+  // 가로지르는 얇은 선
+  const y0 = H/2 + rnd(-10, 6), y1 = H/2 + rnd(-6, 10);
+  g.strokeStyle = th.line; g.lineWidth = 1.6;
+  g.beginPath(); g.moveTo(rnd(8, 24), y0); g.lineTo(W - rnd(8, 24), y1); g.stroke();
+  // 글자 위에도 점 몇 개
+  for (let i = 0; i < 40; i++){
+    g.fillStyle = `rgba(${dr},${dg},${db},${rnd(0.5, 1)})`;
+    g.beginPath(); g.arc(rnd(20, W-20), rnd(20, H-20), rnd(0.6, 1.6), 0, Math.PI*2); g.fill();
+  }
+}
+function openCaptcha(){
+  const o = document.createElement('div');
+  o.className = 'cap-layer'; o.id = 'capOverlay';
+  o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', '보안문자 입력');
+  o.innerHTML = `<div class="cap-wrap">
+    <button class="cap-back" id="capBack" aria-label="이전"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg></button>
+    <span class="cap-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M8 12.3l2.7 2.7L16.2 9.5"/></svg>안심예매</span>
+    <h3 class="cap-title">문자를 입력해주세요</h3>
+    <div class="cap-box"><canvas id="capCv" aria-label="보안문자 이미지"></canvas>
+      <div class="cap-btns">
+        <button id="capRe" aria-label="보안문자 새로고침" title="새로고침"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M19 12a7 7 0 1 1-2.05-4.95"/><path d="M19 4.5V8h-3.5"/></svg></button>
+        <button id="capAu" aria-label="보안문자 음성 듣기" title="음성 듣기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9.5a3.5 3.5 0 0 1 0 5"/><path d="M18 7a7 7 0 0 1 0 10"/></svg></button>
+      </div>
+    </div>
+    <input id="capIn" class="cap-in" type="text" placeholder="문자를 입력해주세요 (대소문자구분없음)" maxlength="6" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="보안문자 입력">
+    <p class="cap-err" id="capErr" aria-live="polite"></p>
+    <button class="cap-ok" id="capOk">입력완료</button>
+    <ul class="cap-notes"><li>부정예매방지를 위해 화면의 문자를 입력해주세요.</li><li>인증 후 좌석을 선택할 수 있습니다.</li></ul>
+  </div>`;
+  document.body.appendChild(o);
+  // 키보드는 사용자가 입력창을 직접 눌렀을 때만 열리도록 자동 포커스를 하지 않음
+  if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+  const cv = $('#capCv', o), inp = $('#capIn', o), err = $('#capErr', o);
+  const fresh = () => { R.captcha = Array.from({length:6}, () => ALPHA[Math.floor(Math.random()*ALPHA.length)]).join(''); drawCaptcha(cv, R.captcha); };
+  fresh();
+  $('#capRe', o).onclick = () => { fresh(); inp.value = ''; err.textContent = ''; };
+  $('#capAu', o).onclick = () => {
+    try {
+      const u = new SpeechSynthesisUtterance(R.captcha.split('').join(', '));
+      u.lang = 'en-US'; u.rate = 0.75;
+      speechSynthesis.cancel(); speechSynthesis.speak(u);
+    } catch(e){ toast('이 환경에서는 음성 안내를 지원하지 않습니다'); }
+  };
+  $('#capBack', o).onclick = () => {
+    const m = modal(`<h3>예매를 그만둘까요?</h3><p class="muted">처음 화면으로 돌아가면 이번 연습 기록은 저장되지 않습니다.</p>
+      <div style="display:flex;gap:8px"><button class="btn btn-ghost" style="flex:1" id="bkNo">계속하기</button><button class="btn btn-dark" id="bkYes">나가기</button></div>`);
+    $('#bkNo', m).onclick = () => m.remove();
+    $('#bkYes', m).onclick = quitRun;
+  };
+  const submit = () => {
+    const v = inp.value.trim().toUpperCase();
+    if (!v){ err.textContent = '문자를 입력해주세요.'; return; }
+    if (v === R.captcha){ R.t.captchaEnd = Date.now(); inp.blur(); o.remove(); updateSeatUI(); return; }
+    R.captchaWrong++;
+    err.textContent = '입력하신 문자가 일치하지 않습니다. 다시 입력해주세요.';
+    fresh(); inp.value = '';
+  };
+  $('#capOk', o).onclick = submit;
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); submit(); } });
+}
+
+/* ---------- rendering ---------- */
+function topbar(){
+  const tb = $('#topbar');
+  const titles = { home:'', loading:'예매하기', queue:'접속 대기', blank:'', date:'날짜/회차 선택', seat:'좌석 선택', price:'가격 선택', pay:'결제하기', result:'예매 결과' };
+  const left = ui.screen === 'home' ? '' : `<button class="tb-back" id="tbBack" aria-label="연습 그만두고 처음으로">‹</button>`;
+  const center = ui.screen === 'home' ? `<h1 class="logo">티켓팅<i>연습장</i></h1>` : `<h1>${titles[ui.screen]}</h1>`;
+  const showTimer = R && !R.done && ui.screen !== 'home';
+  tb.innerHTML = `<div>${left}</div>${center}<div style="justify-self:end">${showTimer ? '<span class="timer" data-live="elapsed"></span>' : ''}</div>`;
+  const b = $('#tbBack'); if (b) b.onclick = quitRun;
+}
+
+function stepsHtml(n){
+  const names = ['좌석 선택','가격 선택','결제'];
+  return `<ol class="steps">${names.map((s,i) => `<li class="${i+1===n?'on':i+1<n?'done':''}">${i+1}. ${s}</li>`).join('')}</ol>`;
+}
+function perfHtml(){
+  const d = dateOf(R.date);
+  return `<div class="perfline"><b>${d.day}(${d.dow}) ${d.time}</b><span>${EVENT.venue}</span></div>`;
+}
+
+function renderHome(){
+  const armed = !!R;
+  const dis = armed ? 'disabled' : '';
+  const best = bestOf(cfg.diff);
+  $('#main').innerHTML = `
+  <div class="stack">
+    <section class="evt">
+      <div class="poster" aria-hidden="true"><span>2026 WORLD TOUR</span><b>ECHO<br>PARADE</b><em>AFTERGLOW<br>SEOUL 12.18–20</em></div>
+      <div>
+        <span class="badge">연습용 가상 공연</span>
+        <h2>${EVENT.title}</h2>
+        <dl><dt>장소</dt><dd>${EVENT.venue}</dd><dt>기간</dt><dd>2026.12.18 – 2026.12.20</dd><dt>관람시간</dt><dd>150분</dd><dt>관람등급</dt><dd>만 7세 이상</dd></dl>
+      </div>
+    </section>
+    <div class="prices">${Object.values(GRADES).map(g => `<div class="price-row"><i class="dot" style="background:${g.color}"></i>${g.name}<b>${won(g.price)}</b></div>`).join('')}</div>
+
+    <section>
+      <h2 class="sec-t">연습 설정</h2>
+      <div class="card">
+        <div class="field"><span class="lab">예매 오픈</span>
+          <div class="seg" data-key="open">${OPEN_OPTS.map(([v,l]) => `<button ${dis} data-v="${v}" aria-pressed="${cfg.open===v}">${l}</button>`).join('')}</div></div>
+        <div class="field"><span class="lab">난이도 (대기열 길이 · 매진 속도 · 좌석 선점 확률)</span>
+          <div class="seg" data-key="diff">${Object.entries(DIFF).map(([v,d]) => `<button ${dis} data-v="${v}" aria-pressed="${cfg.diff===v}">${d.label}</button>`).join('')}</div></div>
+        <div class="field"><span class="lab">예매 매수</span>
+          <div class="seg" data-key="qty">${[1,2,4].map(v => `<button ${dis} data-v="${v}" aria-pressed="${cfg.qty===v}">${v}매</button>`).join('')}</div></div>
+        <div class="toggle"><span><b>보안문자</b><br><span class="muted small">대기열 통과 후 문자 입력</span></span>
+          <button class="switch" role="switch" id="capSw" ${dis} aria-checked="${cfg.captcha}" aria-label="보안문자 사용"></button></div>
+      </div>
+    </section>
+
+    <div class="clock"><span class="muted small">서버 시간</span><b data-live="clock">--:--:--.---</b></div>
+
+    <section>
+      <h2 class="sec-t">연습 흐름</h2>
+      <ol class="flow"><li>오픈 대기</li><li>예매하기</li><li>대기열</li><li>날짜·회차</li><li>보안문자</li><li>구역·좌석</li><li>가격</li><li>결제</li></ol>
+    </section>
+    <p class="best">${best ? `${DIFF[cfg.diff].label} 최고 기록 <b>${secs(best.total)}</b> · 연습 ${history.filter(h=>h.diff===cfg.diff).length}회` : `${DIFF[cfg.diff].label} 난이도 기록이 아직 없어요.`}</p>
+  </div>
+  <div class="bottombar">
+    ${armed ? '<button class="btn btn-ghost" id="cancelArm">취소</button>' : `<span class="armnote">오픈 시각을<br>정하고 시작</span>`}
+    <button class="btn btn-dark" id="bookBtn"></button>
+  </div>`;
+  $$('.seg').forEach(seg => seg.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || b.disabled) return;
+    const k = seg.dataset.key; cfg[k] = k === 'qty' ? Number(b.dataset.v) : b.dataset.v;
+    saveStore(); renderHome();
+  }));
+  $('#capSw').onclick = () => { cfg.captcha = !cfg.captcha; saveStore(); renderHome(); };
+  $('#bookBtn').onclick = onBook;
+  const c = $('#cancelArm'); if (c) c.onclick = () => { R = null; render(); };
+  updateBookBtn();
+}
+function updateBookBtn(){
+  const b = $('#bookBtn'); if (!b) return;
+  const now = Date.now();
+  let cls, html;
+  if (!R){ cls = 'btn btn-dark'; html = `연습 시작 · ${OPEN_OPTS.find(o => o[0]===cfg.open)[1]} 오픈`; }
+  else if (now < R.openAt){ cls = 'btn btn-wait'; html = `오픈까지 <span class="mono">${mmss(R.openAt - now)}</span>`; }
+  else { cls = 'btn btn-primary'; html = '예매하기'; }
+  if (b.className !== cls) b.className = cls;
+  if (b.innerHTML !== html) b.innerHTML = html;
+}
+
+function renderLoading(){
+  $('#main').innerHTML = `<div class="center">
+    <div class="ld-title">ECHO PARADE<br>2026 WORLD TOUR</div>
+    <div class="loadbar"><i></i></div>
+    <p class="muted">티켓 예매를 위해 이동 중입니다.<br><span class="small">잠시만 기다려 주세요. 창을 닫거나 새로고침하지 마세요.</span></p>
+  </div>`;
+}
+
+function renderQueue(){
+  $('#main').innerHTML = `<div class="queue">
+    <div class="q-head"><small>${EVENT.title}</small><h2>예매 대기 중입니다</h2></div>
+    <div class="q-box">
+      <p>나의 대기순서</p>
+      <div class="q-num" data-live="qpos">${num(R.qPos)}</div>
+      <div class="q-bar"><i data-live="qbar" style="width:0%"></i></div>
+      <div class="q-meta"><span>뒤에 <b data-live="qbehind">${num(R.qBehind)}</b>명</span><span>예상 <b data-live="qeta">-</b></span></div>
+    </div>
+    <ul class="notes">
+      <li>순서가 되면 예매 페이지로 자동 이동합니다.</li>
+      <li><strong>새로고침하거나 재접속하면 대기순서가 초기화</strong>되어 대기 시간이 길어질 수 있습니다.</li>
+      <li>예매하기 버튼을 빨리 누를수록 앞 순번을 받습니다.</li>
+    </ul>
+  </div>`;
+}
+
+function renderBlank(){ $('#main').innerHTML = '<div style="flex:1"></div>'; }
+
+function renderDate(){
+  const sel = R.date ? dateOf(R.date) : null;
+  const first = new Date(2026, 11, 1).getDay();   // 2026년 12월 1일 요일
+  const avail = Object.fromEntries(DATES.map(d => [Number(d.day.slice(8)), d]));
+  let cells = '';
+  for (let i = 0; i < first; i++) cells += '<span></span>';
+  for (let n = 1; n <= 31; n++){
+    const dow = (first + n - 1) % 7, d = avail[n];
+    const cls = ['dc', dow === 0 ? 'sun' : '', d ? 'on' : '', sel && d && d.id === sel.id ? 'sel' : ''].join(' ').trim();
+    cells += d ? `<button class="${cls}" data-date="${d.id}" aria-label="12월 ${n}일 ${d.dow}요일">${n}</button>` : `<span class="${cls}">${n}</span>`;
+  }
+  $('#main').innerHTML = `<div class="dlayer"><div class="dwrap">
+    <div class="dbanner"><div class="ddots"><i class="on"></i><i></i><i></i><i></i></div>
+      <b class="dtitle">${EVENT.title}</b><span class="dvenue">${EVENT.venue}</span></div>
+    <div class="dsheet"></div>
+    <div class="dmonth">2026.12</div>
+    <div class="dweek">${'일월화수목금토'.split('').map(w => `<span>${w}</span>`).join('')}</div>
+    <div class="dgrid">${cells}</div>
+    ${sel ? `<div class="dinfo"><p>ⓘ 예매대기가 불가한 공연입니다.</p><p>* 본 공연은 잔여석 안내 서비스를 제공하지 않습니다.</p></div>
+      <div class="dround"><span>${sel.label}</span><button id="roundPick">선택 <b>›</b></button></div>`
+      : `<p class="dhint">날짜를 선택해 주세요.</p>`}
+  </div></div>`;
+  $$('.dc.on').forEach(b => b.onclick = () => {
+    const st = $('.dlayer').scrollTop;
+    R.date = b.dataset.date; renderDate();
+    $('.dlayer').scrollTop = st;
+  });
+  const rp = $('#roundPick'); if (rp) rp.onclick = pickRound;
+}
+
+function mapSVG(){
+  const badge = (x, t) => `<circle cx="${x}" cy="92" r="8.5" fill="#b6c1ef"/><text x="${x}" y="92.5" class="mt" font-size="7.5">${t}</text>`;
+  const leg = (y, c, t) => `<circle cx="30" cy="${y}" r="4" style="fill:${c}"/><text x="38" y="${y+0.5}" font-size="8.5" font-weight="700" dominant-baseline="central" style="fill:var(--ink)">${t}</text>`;
+  let out = `<svg viewBox="22 0 346 306" role="img" aria-label="구역 배치도">
+    <defs><linearGradient id="stg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a979ec"/><stop offset="1" stop-color="#8a55dc"/></linearGradient></defs>
+    <path d="M140,112 Q140,72 195,70 Q250,72 250,112 L250,236 L140,236 Z" fill="#eceafc"/>
+    <circle cx="195" cy="98" r="46" fill="none" stroke="#b58cf0" stroke-width="5"/>
+    <rect x="110" y="4" width="170" height="64" fill="url(#stg)"/>
+    <text x="195" y="37" class="mt" font-size="19" font-weight="900" letter-spacing="1">STAGE</text>
+    <rect x="148" y="205" width="94" height="13" rx="1.5" fill="#7f90e3"/>
+    <text x="195" y="212" class="mt" font-size="7.5" letter-spacing=".5">CONSOLE</text>
+    <text x="195" y="228" text-anchor="middle" dominant-baseline="central" font-size="6.5" font-weight="700" fill="#9aa0b8">FLOOR</text>
+    ${badge(42,'2F')}${badge(113,'1F')}${badge(MID2-113,'1F')}${badge(MID2-42,'2F')}`;
+  for (const s of R.sections){
+    out += `<g class="sec g-${s.grade}" data-id="${s.id}" tabindex="0" role="button" aria-label="${s.name}"><path class="shape" d="${s.d}"/>${s.label ? `<text x="${s.lx}" y="${s.ly}" text-anchor="middle" dominant-baseline="central">${s.label}</text>` : ''}</g>`;
+  }
+  out += `<circle cx="195" cy="128" r="14" fill="#8b4fd8" pointer-events="none"/>`;
+  out += leg(262, 'var(--vip)', 'VIP석') + leg(276, 'var(--gen)', '일반석') + leg(290, 'var(--wc)', '휠체어석');
+  return out + '</svg>';
+}
+function renderSeat(){
+  let html = `<div class="stack" style="gap:14px">${stepsHtml(1)}${perfHtml()}`;
+  if (ui.view === 'map'){
+    html += `<div class="mapwrap">${mapSVG()}</div>
+      <div class="ptable"><div class="ph"><span>구성</span><span>가격</span></div><div id="ptRows"></div><p class="pnote">※ 휠체어석 등급별 가격도 일반 좌석과 동일합니다.</p></div>
+      <p class="hint">구역을 누르면 좌석 배치도가 열립니다. 회색 구역은 매진입니다.</p>`;
+  } else {
+    const s = getSec(ui.secId);
+    let seats = '';
+    for (let r = 0; r < s.rows; r++){
+      seats += `<span class="rl">${r+1}</span>`;
+      for (let c = 0; c < s.cols; c++){ const i = r*s.cols + c; seats += `<button class="seat" data-i="${i}" aria-label="${r+1}열 ${c+1}번"></button>`; }
+    }
+    html += `<div class="sechead"><button class="back" id="toMap">‹ 전체 구역</button><div><b>${s.name}</b><span id="secRemain"></span></div></div>
+      <div class="stagebar">STAGE</div>
+      <div class="seatgrid" id="seatgrid" style="--gc:${GRADES[s.grade].color};grid-template-columns:16px repeat(${s.cols},minmax(0,22px));justify-content:center">${seats}</div>
+      <div class="seatkey"><span><i style="background:${GRADES[s.grade].color}"></i>선택 가능</span><span><i style="background:var(--ink);box-shadow:0 0 0 2px var(--primary)"></i>내 선택</span><span><i style="background:var(--sold)"></i>판매됨</span></div>`;
+  }
+  html += `</div><div class="bottombar"><div class="selinfo" id="selinfo"></div><button class="btn btn-primary narrow" id="seatDone">좌석선택 완료</button></div>`;
+  $('#main').innerHTML = html;
+
+  if (ui.view === 'map'){
+    const svg = $('.mapwrap svg');
+    const pick = e => {
+      const g = e.target.closest('.sec'); if (!g) return;
+      const s = getSec(g.dataset.id);
+      if (remain(s) <= 0){ toast('선택 가능한 좌석이 없습니다'); return; }
+      ui.view = 'section'; ui.secId = s.id; renderSeat();
+    };
+    svg.addEventListener('click', pick);
+    svg.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); pick(e); } });
+  } else {
+    $('#toMap').onclick = () => { ui.view = 'map'; renderSeat(); };
+    $('#seatgrid').addEventListener('click', e => {
+      const b = e.target.closest('.seat'); if (!b) return;
+      const s = getSec(ui.secId), i = Number(b.dataset.i);
+      if (s.taken[i]){ toast('이미 판매된 좌석입니다'); return; }
+      const k = R.sel.findIndex(x => x.sec === s.id && x.i === i);
+      if (k >= 0) R.sel.splice(k, 1);
+      else {
+        if (R.sel.length >= R.qty){ toast(`최대 ${R.qty}매까지 선택할 수 있습니다`); return; }
+        R.sel.push({ sec:s.id, i });
+      }
+      updateSeatUI();
+    });
+  }
+  $('#seatDone').onclick = seatDone;
+  updateSeatUI();
+}
+function updateSeatUI(){
+  if (ui.screen !== 'seat' || !R) return;
+  if (ui.view === 'map'){
+    $$('.sec').forEach(g => g.classList.toggle('sold', remain(getSec(g.dataset.id)) <= 0));
+    const pt = $('#ptRows');
+    if (pt){
+      pt.innerHTML = [['VIP', ['VIP']], ['일반', ['GEN', 'WC']]].map(([nm, gs]) => {
+        const n = R.sections.filter(s => gs.includes(s.grade)).reduce((a, s) => a + remain(s), 0);
+        return `<div class="pr ${n ? '' : 'out'}"><span>${nm}<small>${n ? '잔여 ' + num(n) + '석' : '매진'}</small></span><b>₩${GRADES[gs[0]].price.toLocaleString('ko-KR')}</b></div>`;
+      }).join('');
+    }
+  } else {
+    const s = getSec(ui.secId);
+    $$('#seatgrid .seat').forEach(b => {
+      const i = Number(b.dataset.i);
+      b.classList.toggle('taken', !!s.taken[i]);
+      b.classList.toggle('sel', isSel(s.id, i));
+    });
+    const sr = $('#secRemain'); if (sr) sr.textContent = `${GRADES[s.grade].name} · ${won(GRADES[s.grade].price)} · 잔여 ${num(remain(s))}석`;
+  }
+  const si = $('#selinfo');
+  if (si){
+    si.innerHTML = R.sel.length
+      ? `<b>${seatLabel(R.sel[0])}${R.sel.length > 1 ? ` 외 ${R.sel.length-1}석` : ''}</b><span>${R.sel.length}/${R.qty}매 선택</span>`
+      : `<b>좌석을 선택해주세요</b><span>최대 ${R.qty}매</span>`;
+  }
+  const left = R.sections.reduce((a, s) => a + remain(s), 0);
+  if (left === 0 && R.sel.length === 0 && !R.done && !$('#capOverlay')) finish(false, '모든 좌석이 매진되었습니다.');
+}
+function seatDone(){
+  if (!R.sel.length){ toast('좌석을 선택해주세요'); return; }
+  const o = modal('<div class="spin"></div><p class="muted">좌석 확인 중입니다…</p>', 'mini');
+  const run = R;
+  setTimeout(() => {
+    o.remove();
+    if (R !== run || R.done) return;
+    if (Math.random() < DIFF[R.diff].conflict){
+      const v = R.sel[Math.floor(Math.random() * R.sel.length)];
+      const s = getSec(v.sec);
+      R.sel = R.sel.filter(x => x !== v);
+      if (!s.taken[v.i]){ s.taken[v.i] = 1; s.takenCount++; }
+      R.conflicts++;
+      updateSeatUI();
+      alertModal('이미 선택된 좌석입니다', `${seatLabel(v)}은(는) 다른 고객님이 먼저 결제를 진행 중입니다. 다른 좌석을 선택해주세요.`);
+      return;
+    }
+    R.t.seatEnd = Date.now();
+    R.holdUntil = R.t.seatEnd + HOLD_MS;
+    go('price');
+  }, rnd(350, 750));
+}
+
+function holdHtml(){ return `<div class="hold"><span>좌석 점유 남은 시간</span><b data-live="hold">${mss(R.holdUntil - Date.now())}</b></div>`; }
+function ticketSum(){ return R.sel.reduce((a, x) => a + seatPrice(x), 0); }
+function seatListHtml(){
+  return `<ul class="seatlist">${R.sel.map(x => `<li><i class="dot" style="background:${GRADES[getSec(x.sec).grade].color}"></i>${seatLabel(x)}<b>${won(seatPrice(x))}</b></li>`).join('')}</ul>`;
+}
+function renderPrice(){
+  const n = R.sel.length;
+  $('#main').innerHTML = `<div class="stack" style="gap:14px">${stepsHtml(2)}${holdHtml()}${perfHtml()}
+    <div class="box"><h3>선택 좌석 ${n}석</h3>${seatListHtml()}</div>
+    <div class="box"><h3>가격 선택</h3>
+      <div class="kv" style="align-items:center"><span>일반 (정가)</span>
+        <select class="select" id="qtySel" aria-label="일반 매수"><option value="0">0매</option>${Array.from({length:n}, (_, i) => `<option value="${i+1}">${i+1}매</option>`).join('')}</select></div>
+      <p class="muted small" style="margin:0">할인: 적용 가능한 할인이 없습니다. 선택하신 좌석 수만큼 매수를 선택해주세요.</p>
+    </div>
+  </div>
+  <div class="bottombar"><div class="totalbar">티켓 금액<b>${won(ticketSum())}</b></div><button class="btn btn-primary narrow" id="priceNext">다음 단계</button></div>`;
+  $('#priceNext').onclick = () => {
+    if (Number($('#qtySel').value) !== n){ toast(`좌석 ${n}석에 맞게 매수를 선택해주세요`); return; }
+    R.t.priceEnd = Date.now(); go('pay');
+  };
+}
+function renderPay(){
+  const n = R.sel.length, total = ticketSum() + FEE*n;
+  const d = dateOf(R.date);
+  $('#main').innerHTML = `<div class="stack" style="gap:14px">${stepsHtml(3)}${holdHtml()}
+    <div class="box"><h3>예매 정보</h3>
+      <div class="kv"><span>공연</span><span>${EVENT.title}</span></div>
+      <div class="kv"><span>일시</span><span>${d.day}(${d.dow}) ${d.time}</span></div>
+      <div class="kv"><span>매수</span><span>${n}매</span></div>
+      ${seatListHtml()}
+    </div>
+    <div class="box"><h3>수령 방법</h3>
+      <div class="radios"><label><input type="radio" name="dlv" id="dlv1" value="site">현장수령</label><label><input type="radio" name="dlv" id="dlv2" value="mobile">모바일티켓</label></div></div>
+    <div class="box"><h3>결제 수단 <span class="muted small">(연습용 · 실제 결제 없음)</span></h3>
+      <div class="radios"><label><input type="radio" name="pm" id="pm1" value="card">신용카드</label><label><input type="radio" name="pm" id="pm2" value="bank">무통장입금</label><label><input type="radio" name="pm" id="pm3" value="easy">간편결제</label><label><input type="radio" name="pm" id="pm4" value="phone">휴대폰결제</label></div></div>
+    <div class="box"><h3>결제 금액</h3>
+      <div class="kv"><span>티켓 금액</span><span>${won(ticketSum())}</span></div>
+      <div class="kv"><span>예매 수수료</span><span>${won(FEE)} × ${n}</span></div>
+      <div class="kv total"><span>총 결제금액</span><span>${won(total)}</span></div></div>
+    <div class="box agree">
+      <label class="all"><input type="checkbox" id="agAll">전체 동의</label>
+      <label><input type="checkbox" class="ag" id="ag1">[필수] 취소기한 및 취소수수료 확인</label>
+      <label><input type="checkbox" class="ag" id="ag2">[필수] 개인정보 제3자 제공 동의</label>
+    </div>
+  </div>
+  <div class="bottombar"><div class="totalbar">총 결제금액<b>${won(total)}</b></div><button class="btn btn-primary narrow" id="payBtn">결제하기</button></div>`;
+  const all = $('#agAll'), ags = $$('.ag');
+  all.onchange = () => ags.forEach(a => a.checked = all.checked);
+  ags.forEach(a => a.onchange = () => { all.checked = ags.every(x => x.checked); });
+  $('#payBtn').onclick = () => {
+    if (!$('input[name=dlv]:checked')){ toast('수령 방법을 선택해주세요'); return; }
+    if (!$('input[name=pm]:checked')){ toast('결제 수단을 선택해주세요'); return; }
+    if (!ags.every(a => a.checked)){ toast('필수 약관에 동의해주세요'); return; }
+    const o = modal('<div class="spin"></div><p class="muted">결제를 진행하고 있습니다…</p>', 'mini');
+    const run = R;
+    setTimeout(() => { o.remove(); if (R === run && !R.done) finish(true); }, rnd(900, 1500));
+  };
+}
+
+function rankOf(ms){
+  const s = ms/1000;
+  if (s < 15) return '전설의 손가락';
+  if (s < 25) return '피켓팅 합격권';
+  if (s < 40) return '아슬아슬 성공';
+  return '연습이 더 필요해요';
+}
+function renderResult(){
+  const t = R.t, ok = R.ok;
+  const parts = [
+    ['예매하기 클릭 (오픈 후)', t.click != null ? t.click - R.openAt : null, 'var(--primary)'],
+    ['접속 대기 (대기열)', t.queueEnd != null ? t.queueEnd - t.click : null, 'var(--blue)'],
+    ['날짜·회차 선택', t.dateEnd != null ? t.dateEnd - t.queueEnd : null, 'var(--wc)'],
+    ['보안문자', R.captchaOn && t.captchaEnd != null ? t.captchaEnd - t.dateEnd : null, 'var(--vip)'],
+    ['구역 · 좌석 선택', t.seatEnd != null && t.captchaEnd != null ? t.seatEnd - t.captchaEnd : null, 'var(--r)'],
+    ['가격 선택', t.priceEnd != null ? t.priceEnd - t.seatEnd : null, 'var(--a)'],
+    ['결제', ok ? t.end - t.priceEnd : null, 'var(--ink2)'],
+  ].filter(p => p[1] != null);
+  const total = (ok ? t.end : Date.now()) - R.openAt;
+  const d = dateOf(R.date);
+  const best = bestOf(R.diff);
+  const recent = history.filter(h => h.diff === R.diff).slice(0, 5);
+
+  $('#main').innerHTML = `<div class="stack">
+    <div class="res-head">
+      <div class="res-mark ${ok ? '' : 'fail'}" aria-hidden="true">${ok ? '✓' : '!'}</div>
+      <h2>${ok ? '예매 완료!' : '예매 실패'}</h2>
+      <p>${ok ? `${DIFF[R.diff].label} 난이도 · 오픈부터 결제까지` : R.reason}</p>
+      ${ok ? `<div class="bigtime">${secs(total)}</div><span class="rank">${rankOf(total)}</span>
+        <p class="small">${R.newBest ? (R.prevBest ? `최고 기록 경신! (이전 ${secs(R.prevBest.total)})` : '첫 기록이 저장됐어요.') : `최고 기록 ${secs(best.total)}`}</p>` : ''}
+    </div>
+    ${ok ? `<div class="ticket"><small>예매번호</small><span class="tno">${R.tno}</span>
+      <b>${EVENT.title}</b><span class="small" style="opacity:.8">${d.day}(${d.dow}) ${d.time} · ${EVENT.venue}</span>
+      <span class="small">${R.sel.map(seatLabel).join('<br>')}</span></div>` : ''}
+    <section>
+      <h2 class="sec-t">구간별 기록</h2>
+      <div class="splitbar" aria-hidden="true">${parts.map(p => `<i style="width:${(p[1]/total*100).toFixed(2)}%;background:${p[2]}"></i>`).join('')}</div>
+      <ul class="splits">
+        ${parts.map(p => `<li><span><i class="dot" style="display:inline-block;background:${p[2]};margin-right:6px"></i>${p[0]}</span><span>${secs(p[1])}</span></li>`).join('')}
+        <li class="sum"><span>총 소요</span><span>${secs(total)}</span></li>
+      </ul>
+    </section>
+    <div class="box">
+      <div class="kv"><span>오픈 전 클릭</span><span>${R.early}회</span></div>
+      <div class="kv"><span>보안문자 오답</span><span>${R.captchaWrong}회</span></div>
+      <div class="kv"><span>좌석 선점 실패 (이미 선택된 좌석)</span><span>${R.conflicts}회</span></div>
+    </div>
+    ${recent.length ? `<section><h2 class="sec-t">최근 기록 · ${DIFF[R.diff].label}</h2><ul class="hist">${recent.map(h => { const dt = new Date(h.at); return `<li><span>${dt.getMonth()+1}/${dt.getDate()} ${pad(dt.getHours())}:${pad(dt.getMinutes())} · 반응 ${secs(h.react)}</span><span>${secs(h.total)}</span></li>`; }).join('')}</ul></section>` : ''}
+  </div>
+  <div class="bottombar"><button class="btn btn-dark" id="again">다시 연습하기</button></div>`;
+  $('#again').onclick = () => { R = null; ui.screen = 'home'; render(); window.scrollTo(0,0); };
+}
+
+function render(){
+  topbar();
+  ({ home:renderHome, loading:renderLoading, queue:renderQueue, blank:renderBlank, date:renderDate, seat:renderSeat, price:renderPrice, pay:renderPay, result:renderResult })[ui.screen]();
+  updateLive();
+}
+
+/* ---------- live loops ---------- */
+function setText(sel, v){ const el = $(`[data-live="${sel}"]`); if (el && el.textContent !== v) el.textContent = v; }
+function updateLive(){
+  const now = Date.now();
+  setText('clock', clockStr(now));
+  if (ui.screen === 'home') updateBookBtn();
+  if (!R) return;
+  if (!R.done) setText('elapsed', now < R.openAt ? '-' + mmss(R.openAt - now) : '+' + mmss(now - R.openAt));
+  if (ui.screen === 'queue' && R.qInit){
+    setText('qpos', num(Math.ceil(Math.max(0, R.qPos))));
+    setText('qbehind', num(R.qBehind));
+    setText('qeta', `${Math.max(1, Math.ceil(R.qPos / R.qRate))}초`);
+    const bar = $('[data-live="qbar"]'); if (bar) bar.style.width = `${Math.min(100, (1 - R.qPos / R.qInit) * 100).toFixed(1)}%`;
+  }
+  if (ui.screen === 'price' || ui.screen === 'pay') setText('hold', mss(R.holdUntil - now));
+}
+(function frame(){ updateLive(); requestAnimationFrame(frame); })();
+
+let last = performance.now();
+setInterval(() => {
+  const now = performance.now(), dt = Math.min(0.5, (now - last) / 1000); last = now;
+  if (!R || R.done) return;
+  sellTick();
+  if (ui.screen === 'queue' && R.qInit) queueTick(dt);
+  else if (ui.screen === 'seat') updateSeatUI();
+  else if ((ui.screen === 'price' || ui.screen === 'pay') && Date.now() > R.holdUntil){
+    closeModals();
+    finish(false, '좌석 점유 시간(5분)이 만료되었습니다.');
+  }
+}, 100);
+
+render();
+})();
+</script>
